@@ -3,7 +3,6 @@
 import { Code, Users2, FolderKanban, Monitor, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getSoftwareEngineerDashboardData, logout } from "./action";
 
 interface Team {
   id: number;
@@ -32,7 +31,14 @@ export default function SoftwareEngineerDashboard() {
   const [userData, setUserData] = useState<UserData | null>(null);
 
   useEffect(() => {
-    getSoftwareEngineerDashboardData().then(setUserData);
+    const fetchData = async () => {
+      const res = await fetch("/api/software/");
+      if (res.ok) {
+        const json = await res.json();
+        setUserData(json);
+      }
+    };
+    fetchData();
   }, []);
 
   const getGrafanaUrl = (repoName: string) => {
@@ -43,15 +49,7 @@ export default function SoftwareEngineerDashboard() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-green-800 to-green-600 text-white">
-      <form action={logout} className="absolute top-6 right-8">
-        <button
-          type="submit"
-          className="flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-600 text-white rounded-md transition duration-200"
-        >
-          <LogOut className="w-5 h-5 mr-2" />
-          Logout
-        </button>
-      </form>
+    
 
       <Code className="w-16 h-16 text-lime-300 mb-4" />
       <h1 className="text-4xl font-bold">Software Engineer Dashboard</h1>

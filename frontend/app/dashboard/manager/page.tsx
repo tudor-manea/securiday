@@ -77,28 +77,49 @@ export default function ManagerDashboard() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const res = await getManagerDashboardData();
-
-      const cleanedVulns = res.vulnerabilities
-        .filter((v: Vulnerability) => v.projectId !== null)
-        .sort((a, b) => new Date(b.timestamp || '').getTime() - new Date(a.timestamp || '').getTime());
-
-      const latestByProject = new Map<number, Vulnerability>();
-      for (const vuln of cleanedVulns) {
-        const pid = vuln.projectId!;
-        if (!latestByProject.has(pid)) {
-          latestByProject.set(pid, {
-            ...vuln,
-            timestamp: vuln.timestamp instanceof Date ? vuln.timestamp.toISOString() : vuln.timestamp,
-          });
+      try {
+        const response = await fetch("/api/manager-dashboard");
+        const res = await response.json();
+  
+        if (!res || !res.vulnerabilities) {
+          console.error("Invalid response:", res);
+          return;
         }
+  
+        const cleanedVulns: Vulnerability[] = res.vulnerabilities
+          .filter((v: Vulnerability): v is Vulnerability & { projectId: number } => v.projectId !== null)
+          .sort(
+            (a: Vulnerability, b: Vulnerability) =>
+              new Date(b.timestamp || "").getTime() -
+              new Date(a.timestamp || "").getTime()
+          );
+  
+        const latestByProject = new Map<number, Vulnerability>();
+        for (const vuln of cleanedVulns) {
+          const pid = vuln.projectId!;
+          if (!latestByProject.has(pid)) {
+            latestByProject.set(pid, {
+              ...vuln,
+              timestamp:
+                vuln.timestamp instanceof Date
+                  ? vuln.timestamp.toISOString()
+                  : vuln.timestamp,
+            });
+          }
+        }
+  
+        setData({
+          ...res,
+          vulnerabilities: Array.from(latestByProject.values()),
+        });
+      } catch (err) {
+        console.error("Failed to fetch dashboard data:", err);
       }
-
-      setData({ ...res, vulnerabilities: Array.from(latestByProject.values()) });
     };
-
+  
     fetchData();
   }, []);
+  
 
   const noTeamUsers = data.users.filter((u) => !u.teamId);
 
@@ -127,15 +148,6 @@ export default function ManagerDashboard() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-purple-800 to-purple-600 text-white">
 
-      <form action={logout} className="absolute top-6 right-8">
-        <button
-          type="submit"
-          className="flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-600 text-white rounded-md transition duration-200"
-        >
-          <LogOut className="w-5 h-5 mr-2" />
-          Logout
-        </button>
-      </form>
 
       <BarChart className="w-16 h-16 text-pink-300 mb-4" />
       <h1 className="text-4xl font-bold">Manager Dashboard</h1>

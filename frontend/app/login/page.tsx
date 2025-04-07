@@ -19,7 +19,7 @@ export default async function LoginPage() {
             case "Pending":
                 redirect("/pending-approval");
             default:
-                redirect("/dashboard/admin");
+                redirect("/login");
         }
     }
 

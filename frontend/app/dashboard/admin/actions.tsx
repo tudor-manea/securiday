@@ -4,6 +4,7 @@ import db from "@/lib/db";
 import getSession from "@/lib/session";
 import { redirect } from "next/navigation";
 
+console.log("Admin actions loaded", process.env.NEXT_PUBLIC_COOKIE_PASSWORD);
 /**
  * Find a user by username
  */
